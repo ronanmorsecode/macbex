@@ -26,6 +26,14 @@ for override in "${MACBEX_SHELL_DIR}"/override/*.zsh(N); do
   source "$override"
 done
 
+# Project-specific commands, sourced for every shell.
+for script in \
+  "${MACBEX_SHELL_DIR}"/project-specific/*/*.zsh(N) \
+  "${MACBEX_SHELL_DIR}"/project-specific/*/*.sh(N)
+do
+  source "$script"
+done
+
 unset MACBEX_SHELL_DIR
 
 # macOS interactive zsh defaults to noaliases; addons define aliases.
