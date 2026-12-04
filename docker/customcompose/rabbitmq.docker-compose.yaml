@@ -1,0 +1,30 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbit
+    # Node name is rabbit@<hostname>. Keep this stable so a recreate reloads the same data.
+    hostname: 5cf0b170c3c0
+    restart: always
+    ports:
+      - 5672:5672
+      - 15672:15672
+    environment:
+      - RABBITMQ_DEFAULT_USER=localuser
+      - RABBITMQ_DEFAULT_PASS=localuser
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 144M
+    volumes:
+      - ~/.docker-conf/rabbitmq/data/:/var/lib/rabbitmq/
+      - ~/.docker-conf/rabbitmq/log/:/var/log/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/conf.d/10-memory.conf:ro
+    networks:
+      - sakoknet
+networks:
+  sakoknet:
+    driver: bridge

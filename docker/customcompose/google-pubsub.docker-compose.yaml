@@ -1,0 +1,15 @@
+services:
+  google-pubsub:
+    container_name: google-pubsub
+    hostname: google-pubsub
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: gcloud beta emulators pubsub start --host-port=0.0.0.0:8085
+    ports:
+      - 8085:8085
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 400M
+        reservations:
+          memory: 400M

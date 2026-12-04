@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MARKER_BEGIN="# >>> macbex shell >>>"
+MARKER_END="# <<< macbex shell <<<"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INDEX_PATH="${SCRIPT_DIR}/index.zsh"
+ZSHRC="${HOME}/.zshrc"
+
+if [[ ! -f "$INDEX_PATH" ]]; then
+  echo "error: index not found at ${INDEX_PATH}" >&2
+  exit 1
+fi
+
+block="$(cat <<EOF
+
+${MARKER_BEGIN}
+source "${INDEX_PATH}"
+${MARKER_END}
+EOF
+)"
+
+if [[ ! -f "$ZSHRC" ]]; then
+  printf '# ~/.zshrc — managed in part by macbex shell\n' >"$ZSHRC"
+fi
+
+if grep -Fq "$MARKER_BEGIN" "$ZSHRC"; then
+  tmp="$(mktemp)"
+  awk -v begin="$MARKER_BEGIN" -v end="$MARKER_END" '
+    $0 == begin { skip = 1; next }
+    $0 == end { skip = 0; next }
+    !skip { print }
+  ' "$ZSHRC" >"$tmp"
+  mv "$tmp" "$ZSHRC"
+  echo "updated existing macbex shell block in ${ZSHRC}"
+else
+  echo "added macbex shell block to ${ZSHRC}"
+fi
+
+printf '%s\n' "$block" >>"$ZSHRC"
+
+echo "installed: source ${INDEX_PATH}"
+echo "reload your shell: source \"${ZSHRC}\""
